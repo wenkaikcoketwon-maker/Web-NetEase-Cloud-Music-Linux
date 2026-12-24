@@ -1,0 +1,10 @@
+{
+  "id": "jp-furigana",
+  "name": "日语振假名 (Furigana)",
+  "version": "2.0.0",
+  "description": "基于后端 fugashi (MeCab + UniDic-lite) 分词服务，为日语歌词汉字精准标注送假名剥离后的平假名 Ruby 注音，支持字号/透明度/配色联动与自定义读音词典热更新",
+  "author": "WebNCM",
+  "defaultEnabled": true,
+  "entry": "index.mjs",
+  "style": "style.css"
+}

@@ -1,0 +1,38 @@
+/* 使用 WebNCM 双色语义 Token，自动兼容暗色与亮色亚克力主题 */
+.ex-plugin-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ex-plugin-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md, 16px);
+  border: 1px solid rgba(var(--border-rgb, 255, 255, 255), var(--glass-border-alpha, 0.12));
+  background: rgba(var(--hover-rgb, 255, 255, 255), 0.05);
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.ex-plugin-row:hover {
+  background: rgba(var(--hover-rgb, 255, 255, 255), 0.09);
+}
+
+.ex-plugin-row input[type='checkbox'] {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.ex-plugin-meta {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}

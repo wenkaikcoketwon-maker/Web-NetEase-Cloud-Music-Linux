@@ -1,0 +1,180 @@
+/* ==========================================================================
+   WebNCM custom-backdrop Plugin — Theme-Preserving Layered Wallpaper Stage
+   Sits inside #webncm-bg-stage (z-index: 2, between aurora and scrim/noise)
+   ========================================================================== */
+
+#webncm-custom-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 420ms var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+#webncm-custom-backdrop.is-active {
+  opacity: 1;
+}
+
+#webncm-custom-backdrop.is-standalone {
+  position: fixed;
+  z-index: 0;
+}
+
+#webncm-custom-backdrop .cb-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#webncm-custom-backdrop .cb-image {
+  inset: -6%;
+  background-repeat: no-repeat;
+  background-position: 50% 50%;
+  background-size: cover;
+  transform: scale(1.06);
+  transition:
+    opacity 380ms var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1)),
+    filter 220ms ease,
+    background-image 420ms ease;
+}
+
+#webncm-custom-backdrop .cb-tint {
+  background: linear-gradient(var(--bg-angle, 135deg), var(--grad-1, #11111b), var(--grad-3, #282342));
+  transition: opacity 260ms ease, background 520ms ease;
+}
+
+#webncm-custom-backdrop .cb-scrim {
+  transition: opacity 240ms ease, background 400ms ease;
+}
+
+/* ---------- Nested Studio Card UI ---------- */
+.cb-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.cb-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 12px;
+  border-radius: var(--radius-sm, 12px);
+  border: 1.5px dashed rgba(var(--border-rgb, 255, 255, 255), 0.22);
+  background: rgba(var(--hover-rgb, 255, 255, 255), 0.035);
+  color: var(--text-muted, #a6adc8);
+  font-size: 11.5px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 180ms ease, background 180ms ease, color 180ms ease;
+}
+
+.cb-dropzone:hover,
+.cb-dropzone.is-dragover {
+  border-color: rgba(var(--accent-rgb, 180, 190, 254), 0.72);
+  background: rgba(var(--accent-rgb, 180, 190, 254), 0.1);
+  color: var(--text-primary, #e6eaf8);
+}
+
+.cb-dropzone-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: rgba(var(--accent-rgb, 180, 190, 254), 0.16);
+  color: var(--accent, #b4befe);
+}
+
+.cb-url-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.cb-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.cb-gallery-item {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1.5px solid rgba(var(--border-rgb, 255, 255, 255), 0.14);
+  background: rgba(var(--surface-lowest-rgb, 17, 17, 27), 0.45);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 180ms var(--ease-spring, cubic-bezier(0.34, 1.32, 0.26, 1)), border-color 160ms ease;
+}
+
+.cb-gallery-item:hover {
+  transform: scale(1.03);
+  border-color: rgba(var(--accent-rgb, 180, 190, 254), 0.6);
+}
+
+.cb-gallery-item.is-active {
+  border-color: var(--accent, #b4befe);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb, 180, 190, 254), 0.35);
+}
+
+.cb-gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cb-gallery-del {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(15, 17, 26, 0.72);
+  color: #f8fafc;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 140ms ease, background 140ms ease;
+  padding: 0;
+}
+
+.cb-gallery-item:hover .cb-gallery-del,
+.cb-gallery-del:focus-visible {
+  opacity: 1;
+}
+
+.cb-gallery-del:hover {
+  background: rgba(225, 29, 72, 0.9);
+}
+
+.cb-divider {
+  height: 1px;
+  background: rgba(var(--border-rgb, 255, 255, 255), 0.09);
+  margin: 2px 0;
+}
+
+.cb-sub-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted, #a6adc8);
+  letter-spacing: 0.02em;
+}
+
+.cb-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}

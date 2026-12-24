@@ -1,0 +1,124 @@
+name: 提交社区插件
+description: 申请将公开 GitHub 仓库中的 WebNCM 插件收录至社区商店
+title: "[插件提交] <插件名称>"
+labels: ["plugin-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢贡献 **Web NetEase Cloud Music-Linux** 社区插件！请确保仓库公开且已创建不可变版本 Tag（如 `v1.0.0`）或 Commit SHA。
+        审核流程：提交申请 → CI 自动校验与维护者人工 Review → 合入 `wenkaikcoketwon-maker/Web-NetEase-Cloud-Music-Linux` 的 `registry/index.json` 并同步至客户端内「社区商店」。
+        详细规范请查看 `docs/PLUGIN_SUBMISSION.md`。
+
+  - type: input
+    id: plugin_id
+    attributes:
+      label: 插件 ID
+      description: 仅使用小写字母、数字与连字符（2-48 位）
+      placeholder: my-awesome-plugin
+    validations:
+      required: true
+
+  - type: input
+    id: plugin_name
+    attributes:
+      label: 插件名称
+      placeholder: 我的亚克力插件
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: 插件分类
+      options:
+        - theme
+        - ui
+        - lyric
+        - source
+        - utility
+    validations:
+      required: true
+
+  - type: input
+    id: repo
+    attributes:
+      label: GitHub 仓库
+      description: 格式为 owner/repo
+      placeholder: alice/webncm-my-plugin
+    validations:
+      required: true
+
+  - type: input
+    id: ref
+    attributes:
+      label: 不可变版本引用（Tag 或 Commit SHA）
+      description: 禁止填写 main、master 或 HEAD
+      placeholder: v1.0.0
+    validations:
+      required: true
+
+  - type: input
+    id: subpath
+    attributes:
+      label: 子目录路径（可选）
+      description: 如果 manifest.json 在仓库根目录请留空
+      placeholder: plugins/my-plugin
+    validations:
+      required: false
+
+  - type: input
+    id: entry
+    attributes:
+      label: 入口文件
+      value: index.mjs
+    validations:
+      required: true
+
+  - type: input
+    id: style
+    attributes:
+      label: 样式文件（可选）
+      placeholder: style.css
+    validations:
+      required: false
+
+  - type: input
+    id: license
+    attributes:
+      label: 开源许可证
+      placeholder: MIT
+    validations:
+      required: true
+
+  - type: textarea
+    id: permissions
+    attributes:
+      label: 所需权限与用途说明
+      description: 每行一项，例如 config:write、lyric:transform、studio:section
+      placeholder: |
+        config:read
+        config:write
+        lyric:transform
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 插件简介
+      placeholder: 简要介绍插件功能、使用场景与暗亮主题兼容情况
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 安全与规范确认
+      options:
+        - label: 未读取 document.cookie 或访问 /api/auth，未使用 eval() / new Function()
+          required: true
+        - label: activate(webncm) 返回了清理函数，停用时可完整回收监听与 DOM
+          required: true
+        - label: 源码采用开源许可且 ref 为不可变 Tag / SHA
+          required: true

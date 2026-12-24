@@ -1,0 +1,34 @@
+FROM node:22-slim AS frontend-builder
+
+WORKDIR /build/frontend
+COPY frontend/package*.json ./
+RUN npm ci
+
+COPY frontend/index.html frontend/tsconfig.json frontend/vite.config.ts ./
+COPY frontend/src ./src
+RUN npm run build
+
+FROM node:22-slim AS runtime
+
+WORKDIR /app
+ENV NODE_ENV=production \
+    GATEWAY_HOST=0.0.0.0 \
+    GATEWAY_PORT=4321 \
+    NCM_API_HOST=127.0.0.1 \
+    NCM_API_PORT=30488 \
+    FURIGANA_URL=http://furigana-api:4322 \
+    WEBNCM_DATA_DIR=/data
+
+COPY services/gateway/package*.json ./services/gateway/
+RUN cd services/gateway && npm ci --omit=dev
+
+COPY services/gateway/index.mjs ./services/gateway/index.mjs
+COPY --from=frontend-builder /build/frontend/dist ./frontend/dist
+COPY plugins ./plugins
+COPY themes ./themes
+COPY registry ./registry
+
+RUN mkdir -p /data
+EXPOSE 4321
+
+CMD ["node", "services/gateway/index.mjs"]

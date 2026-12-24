@@ -1,0 +1,21 @@
+{
+  "id": "jp-furigana",
+  "name": "日语振假名 (Furigana)",
+  "version": "2.0.0",
+  "author": "WebNCM",
+  "description": "基于后端 fugashi (MeCab + UniDic-lite) 分词服务，为日语歌词汉字精准标注送假名剥离后的平假名 Ruby 注音，支持暗亮双色清晰渲染与自定义读音词典",
+  "category": "lyric",
+  "repo": "wenkaikcoketwon-maker/Web-NetEase-Cloud-Music-Linux",
+  "ref": "v2.0.0",
+  "subpath": "plugins/jp-furigana",
+  "entry": "index.mjs",
+  "style": "style.css",
+  "permissions": [
+    "config:read",
+    "config:write",
+    "lyric:transform",
+    "api:furigana"
+  ],
+  "license": "MIT",
+  "builtin": true
+}

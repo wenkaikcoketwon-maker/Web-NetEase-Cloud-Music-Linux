@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-24T14:56:00Z",
+  "submissionUrl": "https://github.com/wenkaikcoketwon-maker/Web-NetEase-Cloud-Music-Linux/blob/main/docs/PLUGIN_SUBMISSION.md",
+  "plugins": [
+    {
+      "id": "custom-backdrop",
+      "name": "自定义背景",
+      "version": "1.0.0",
+      "author": "WebNCM",
+      "description": "在保留当前暗/亮主题配色与排版风格的前提下叠加本地上传或远程自定义壁纸，支持主题氛围融合、护眼遮罩、画廊管理、切歌轮换与前景磨砂微调",
+      "category": "ui",
+      "repo": "wenkaikcoketwon-maker/Web-NetEase-Cloud-Music-Linux",
+      "ref": "v1.0.0",
+      "subpath": "plugins/custom-backdrop",
+      "entry": "index.mjs",
+      "style": "style.css",
+      "permissions": [
+        "config:read",
+        "config:write",
+        "backgrounds:manage",
+        "studio:section",
+        "events:track"
+      ],
+      "license": "MIT",
+      "builtin": true
+    },
+    {
+      "id": "glass-theme",
+      "name": "亚克力双色磨砂主题",
+      "version": "3.0.0",
+      "author": "WebNCM",
+      "description": "12 套暗色/亮色亚克力预设、极光/渐变/封面流光背景、4 层微噪点磨砂玻璃与 3 档性能模式、6 区域独立透明度、嵌套扩展槽位与社区插件商店",
+      "category": "theme",
+      "repo": "wenkaikcoketwon-maker/Web-NetEase-Cloud-Music-Linux",
+      "ref": "v3.0.0",
+      "subpath": "plugins/glass-theme",
+      "entry": "index.mjs",
+      "style": "style.css",
+      "permissions": [
+        "config:read",
+        "config:write",
+        "theme:write",
+        "state:write",
+        "events:track",
+        "image:proxy",
+        "studio:host"
+      ],
+      "license": "MIT",
+      "builtin": true
+    },
+    {
+      "id": "jp-furigana",
+      "name": "日语振假名 (Furigana)",
+      "version": "2.0.0",
+      "author": "WebNCM",
+      "description": "基于后端 fugashi (MeCab + UniDic-lite) 分词服务，为日语歌词汉字精准标注送假名剥离后的平假名 Ruby 注音，支持暗亮双色清晰渲染与自定义读音词典",
+      "category": "lyric",
+      "repo": "wenkaikcoketwon-maker/Web-NetEase-Cloud-Music-Linux",
+      "ref": "v2.0.0",
+      "subpath": "plugins/jp-furigana",
+      "entry": "index.mjs",
+      "style": "style.css",
+      "permissions": [
+        "config:read",
+        "config:write",
+        "lyric:transform",
+        "api:furigana"
+      ],
+      "license": "MIT",
+      "builtin": true
+    }
+  ]
+}

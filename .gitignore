@@ -1,0 +1,26 @@
+# Local runtime data & secrets
+data/ncm-cookie.json
+data/furigana_cache.db*
+data/furigana-overrides.json
+data/webncm-state.json
+data/plugin-configs/
+data/backgrounds/
+data/run/
+!data/.gitkeep
+!data/furigana-overrides.example.json
+
+# Environment files
+.env
+.env.local
+
+# Dependencies & build outputs
+**/node_modules/
+**/.venv/
+frontend/dist/
+plugins/.tmp-*
+
+# Logs & OS artifacts
+*.log
+.DS_Store
+__pycache__/
+*.py[cod]

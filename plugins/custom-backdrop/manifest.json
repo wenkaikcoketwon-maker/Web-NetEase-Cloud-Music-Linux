@@ -1,0 +1,10 @@
+{
+  "id": "custom-backdrop",
+  "name": "自定义背景",
+  "version": "1.0.0",
+  "description": "嵌套于主题设置内的独立背景层：支持本地上传持久化、远程图 URL、画廊与切歌轮换、主题氛围融合与前景磨砂联动，完全不改变当前主题色板与风格",
+  "author": "WebNCM",
+  "defaultEnabled": true,
+  "entry": "index.mjs",
+  "style": "style.css"
+}

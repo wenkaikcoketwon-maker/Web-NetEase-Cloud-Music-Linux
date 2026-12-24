@@ -1,0 +1,10 @@
+{
+  "id": "example-plugin",
+  "name": "示例扩展插件",
+  "version": "1.0.0",
+  "description": "演示 registerStudioSection、registerLyricTransform、trackChange 事件监听与完整清理流程的模板插件",
+  "author": "YourName",
+  "defaultEnabled": false,
+  "entry": "index.mjs",
+  "style": "style.css"
+}

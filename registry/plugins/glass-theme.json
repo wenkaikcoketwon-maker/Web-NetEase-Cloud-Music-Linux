@@ -1,0 +1,24 @@
+{
+  "id": "glass-theme",
+  "name": "亚克力双色磨砂主题",
+  "version": "3.0.0",
+  "author": "WebNCM",
+  "description": "12 套暗色/亮色亚克力预设、极光/渐变/封面流光背景、4 层微噪点磨砂玻璃与 3 档性能模式、6 区域独立透明度、嵌套扩展槽位与社区插件商店",
+  "category": "theme",
+  "repo": "wenkaikcoketwon-maker/Web-NetEase-Cloud-Music-Linux",
+  "ref": "v3.0.0",
+  "subpath": "plugins/glass-theme",
+  "entry": "index.mjs",
+  "style": "style.css",
+  "permissions": [
+    "config:read",
+    "config:write",
+    "theme:write",
+    "state:write",
+    "events:track",
+    "image:proxy",
+    "studio:host"
+  ],
+  "license": "MIT",
+  "builtin": true
+}

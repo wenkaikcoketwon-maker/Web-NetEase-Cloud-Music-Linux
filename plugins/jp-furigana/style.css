@@ -1,0 +1,74 @@
+:root {
+  --ncm-ruby-scale: 0.52;
+  --ncm-ruby-opacity: 0.84;
+  --ncm-ruby-color: var(--accent, #b4befe);
+}
+
+.ncm-lyric-ruby-line,
+[data-ncm-region='lyric-full'] .lyric-line-orig.has-ruby {
+  line-height: 2.15;
+}
+
+.ncm-lyric-ruby-line ruby,
+[data-ncm-region='lyric-full'] ruby {
+  ruby-position: over;
+  ruby-align: center;
+  display: inline-ruby;
+  margin: 0 0.015em;
+}
+
+.ncm-lyric-ruby-line rt,
+[data-ncm-region='lyric-full'] rt {
+  font-size: calc(1em * var(--ncm-ruby-scale, 0.52));
+  line-height: 1.08;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--ncm-ruby-color, var(--accent, #b4befe));
+  opacity: calc(var(--ncm-ruby-opacity, 0.84) * 0.82);
+  text-shadow: 0 1px 10px var(--shadow-color, rgba(0, 0, 0, 0.48));
+  user-select: none;
+  padding-bottom: 0.14em;
+  transition:
+    color 0.28s var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1)),
+    opacity 0.28s var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1)),
+    font-size 0.22s var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.music-lrc-text.now-text .ncm-lyric-ruby-line rt,
+[data-ncm-region='lyric-full'] .lyric-stage-line.is-active rt {
+  opacity: var(--ncm-ruby-opacity, 0.84);
+  font-weight: 600;
+  text-shadow:
+    0 2px 12px var(--shadow-color, rgba(0, 0, 0, 0.52)),
+    0 0 16px rgba(var(--accent-rgb, 180, 190, 254), 0.22);
+}
+
+/* Light acrylic mode: remove dark drop shadows so ruby stays razor-sharp */
+html[data-color-mode='light'] .ncm-lyric-ruby-line rt,
+html[data-color-mode='light'] [data-ncm-region='lyric-full'] rt,
+html[data-color-mode='light'] .music-lrc-text.now-text .ncm-lyric-ruby-line rt,
+html[data-color-mode='light'] [data-ncm-region='lyric-full'] .lyric-stage-line.is-active rt {
+  text-shadow: none;
+  font-weight: 600;
+}
+
+html:not(.ncm-furigana-enabled) .ncm-lyric-ruby-line rt,
+html:not(.ncm-furigana-enabled) [data-ncm-region='lyric-full'] rt {
+  display: none !important;
+}
+
+html:not(.ncm-furigana-enabled) [data-ncm-region='lyric-full'] .lyric-line-orig.has-ruby {
+  line-height: 1.48;
+}
+
+.ncm-furigana-btn {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.ncm-furigana-btn.is-active {
+  color: var(--accent, #b4befe) !important;
+  border-color: rgba(var(--accent-rgb, 180, 190, 254), 0.55) !important;
+  background: rgba(var(--accent-rgb, 180, 190, 254), 0.16) !important;
+}

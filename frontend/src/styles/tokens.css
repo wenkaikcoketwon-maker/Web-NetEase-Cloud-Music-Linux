@@ -1,0 +1,79 @@
+:root {
+  /* Background & Aurora */
+  --bg-angle: 135deg;
+  --grad-1: #11111b;
+  --grad-2: #1e1e2e;
+  --grad-3: #282342;
+  --aurora-1: #7c6bf0;
+  --aurora-2: #b4befe;
+  --aurora-3: #4c3f7a;
+  --aurora-speed: 18s;
+  --bg-blur: 18px;
+  --bg-brightness: 0.86;
+  --bg-scrim: 0.34;
+
+  /* Surfaces & Text */
+  --surface-rgb: 24, 24, 37;
+  --surface-lowest-rgb: 17, 17, 27;
+  --surface-high-rgb: 45, 46, 66;
+  --text-primary: #e6eaf8;
+  --text-muted: #a6adc8;
+  --accent: #b4befe;
+  --accent-rgb: 180, 190, 254;
+
+  /* Dual Dark/Light Semantic Tokens */
+  --border-rgb: 255, 255, 255;
+  --hover-rgb: 255, 255, 255;
+  --highlight-rgb: 255, 255, 255;
+  --highlight-alpha: 0.08;
+  --shadow-color: rgba(0, 0, 0, 0.34);
+  --on-accent: #11111b;
+  --scrim-rgb: 14, 14, 24;
+
+  /* 6-region transparency + master multiplier */
+  --glass-alpha-master: 1;
+  --glass-alpha-sidebar: 0.42;
+  --glass-alpha-header: 0.30;
+  --glass-alpha-content: 0;
+  --glass-alpha-card: 0.36;
+  --glass-alpha-playbar: 0.58;
+  --glass-alpha-modal: 0.78;
+
+  /* Glass texture */
+  --glass-blur: 18px;
+  --glass-blur-soft: 12px;
+  --glass-blur-strong: 26px;
+  --glass-saturate: 1.38;
+  --glass-noise: 0.032;
+  --glass-border-alpha: 0.12;
+
+  /* Radius & Motion */
+  --radius-scale: 1.15;
+  --radius-xs: calc(8px * var(--radius-scale));
+  --radius-sm: calc(12px * var(--radius-scale));
+  --radius-md: calc(16px * var(--radius-scale));
+  --radius-lg: calc(22px * var(--radius-scale));
+  --radius-xl: calc(28px * var(--radius-scale));
+  --radius-pill: 9999px;
+  --ease-spring: cubic-bezier(0.34, 1.32, 0.26, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Furigana */
+  --ncm-ruby-scale: 0.52;
+  --ncm-ruby-opacity: 0.84;
+  --ncm-ruby-color: var(--accent);
+
+  /* Derived layout dimensions */
+  --rail-width: 72px;
+  --header-height: 68px;
+  --playbar-height: 76px;
+  --shell-gap: 12px;
+}
+
+html[data-color-mode='light'] {
+  color-scheme: light;
+}
+
+html[data-color-mode='dark'] {
+  color-scheme: dark;
+}

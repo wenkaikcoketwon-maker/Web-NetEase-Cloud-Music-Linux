@@ -1,0 +1,10 @@
+{
+  "id": "glass-theme",
+  "name": "双模亚克力主题",
+  "version": "3.0.0",
+  "description": "12 套暗/亮双模亚克力预设（6 暗 + 6 亮）、4 层微噪点磨砂玻璃与 3 档性能模式、6 区域独立透明度、嵌套插件槽位、社区插件商店与振假名样式联动",
+  "author": "WebNCM",
+  "defaultEnabled": true,
+  "entry": "index.mjs",
+  "style": "style.css"
+}

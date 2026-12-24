@@ -1,0 +1,242 @@
+name: Validate Plugin PR
+
+on:
+  pull_request:
+    paths:
+      - 'registry/plugins/**'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate schema, syntax, and static security rules
+        id: scan
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          import tempfile
+          import urllib.error
+          import urllib.request
+          from pathlib import Path
+
+          ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+          SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$")
+          REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+          REF_RE = re.compile(r"^(?:v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?|[0-9a-f]{40})$")
+          REL_PATH_RE = re.compile(r"^[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$")
+          PERM_RE = re.compile(r"^[a-z][a-z0-9:_-]*$")
+          CATEGORIES = {"theme", "ui", "lyric", "source", "utility"}
+          REQUIRED = {
+              "id", "name", "version", "author", "description", "category",
+              "repo", "ref", "subpath", "entry", "permissions", "license",
+          }
+          ALLOWED = REQUIRED | {"style", "preview", "builtin"}
+          FORBIDDEN_REFS = {"main", "master", "HEAD"}
+
+          SECURITY_PATTERNS = [
+              ("auth endpoint access", re.compile(r"/api/auth\b")),
+              ("cookie access", re.compile(r"\bdocument\.cookie\b")),
+              ("eval usage", re.compile(r"\beval\s*\(")),
+              ("Function constructor", re.compile(r"\bnew\s+Function\b")),
+          ]
+          EXTERNAL_FETCH_RE = re.compile(r"fetch\s*\(\s*['\"`](https?://[^'\"`]+)['\"`]")
+
+          base_sha = os.environ["BASE_SHA"]
+          head_sha = os.environ["HEAD_SHA"]
+          diff_out = subprocess.check_output(
+              ["git", "diff", "--name-only", "--diff-filter=ACMR", base_sha, head_sha, "--", "registry/plugins/"],
+              text=True,
+          )
+          changed = [p.strip() for p in diff_out.splitlines() if p.strip().endswith(".json")]
+
+          errors = []
+          warnings = []
+          lines = ["### WebNCM Plugin PR Review Summary", ""]
+
+          if not changed:
+              lines.append("No added or modified JSON files under `registry/plugins/`.")
+
+          def fetch_text(url: str) -> str | None:
+              req = urllib.request.Request(url, headers={"User-Agent": "webncm-plugin-validator"})
+              try:
+                  with urllib.request.urlopen(req, timeout=10) as resp:
+                      return resp.read().decode("utf-8", errors="replace")
+              except (urllib.error.URLError, TimeoutError, OSError):
+                  return None
+
+          for rel in changed:
+              p = Path(rel)
+              lines.append(f"#### `{rel}`")
+              try:
+                  data = json.loads(p.read_text(encoding="utf-8"))
+              except Exception as exc:
+                  errors.append(f"{rel}: invalid JSON ({exc})")
+                  lines.append(f"- ❌ Invalid JSON: `{exc}`")
+                  continue
+
+              if not isinstance(data, dict):
+                  errors.append(f"{rel}: root must be an object")
+                  lines.append("- ❌ Root JSON value must be an object")
+                  continue
+
+              missing = sorted(REQUIRED - set(data.keys()))
+              extra = sorted(set(data.keys()) - ALLOWED)
+              if missing:
+                  errors.append(f"{rel}: missing fields {missing}")
+              if extra:
+                  errors.append(f"{rel}: unknown fields {extra}")
+
+              pid = str(data.get("id", ""))
+              if not ID_RE.match(pid) or not (2 <= len(pid) <= 48):
+                  errors.append(f"{rel}: invalid id '{pid}'")
+              if p.stem != pid:
+                  errors.append(f"{rel}: filename '{p.stem}.json' must match id '{pid}'")
+
+              ver = str(data.get("version", ""))
+              if not SEMVER_RE.match(ver):
+                  errors.append(f"{rel}: invalid semver '{ver}'")
+
+              cat = str(data.get("category", ""))
+              if cat not in CATEGORIES:
+                  errors.append(f"{rel}: invalid category '{cat}'")
+
+              repo = str(data.get("repo", ""))
+              if not REPO_RE.match(repo):
+                  errors.append(f"{rel}: invalid repo '{repo}'")
+
+              ref = str(data.get("ref", ""))
+              if ref in FORBIDDEN_REFS or not REF_RE.match(ref):
+                  errors.append(f"{rel}: ref '{ref}' must be an immutable tag (vX.Y.Z) or 40-char commit SHA")
+
+              subpath = data.get("subpath", "")
+              if not isinstance(subpath, str) or ".." in subpath.split("/") or (subpath and not REL_PATH_RE.match(subpath)):
+                  errors.append(f"{rel}: invalid subpath '{subpath}'")
+
+              entry = str(data.get("entry", ""))
+              if ".." in entry.split("/") or not REL_PATH_RE.match(entry) or not entry.endswith((".mjs", ".js")):
+                  errors.append(f"{rel}: invalid entry '{entry}'")
+
+              style = data.get("style")
+              if style is not None:
+                  if not isinstance(style, str) or ".." in style.split("/") or not REL_PATH_RE.match(style) or not style.endswith(".css"):
+                      errors.append(f"{rel}: invalid style '{style}'")
+
+              perms = data.get("permissions")
+              if not isinstance(perms, list) or len(perms) != len(set(perms)) or not all(isinstance(x, str) and PERM_RE.match(x) for x in perms):
+                  errors.append(f"{rel}: invalid permissions array")
+
+              for req_str in ("name", "author", "description", "license"):
+                  val = data.get(req_str)
+                  if not isinstance(val, str) or not val.strip():
+                      errors.append(f"{rel}: field '{req_str}' must be a non-empty string")
+
+              if not any(e.startswith(f"{rel}:") for e in errors):
+                  lines.append("- ✅ Registry JSON schema checks passed")
+
+              # Best-effort remote manifest & entry syntax + security scan
+              if REPO_RE.match(repo) and REF_RE.match(ref) and ref not in FORBIDDEN_REFS:
+                  base_sub = f"/{subpath}" if subpath else ""
+                  raw_base = f"https://raw.githubusercontent.com/{repo}/{ref}{base_sub}"
+                  manifest_src = fetch_text(f"{raw_base}/manifest.json")
+                  entry_src = fetch_text(f"{raw_base}/{entry}")
+
+                  if manifest_src is None or entry_src is None:
+                      warnings.append(f"{rel}: could not fetch remote manifest/entry from {raw_base} (repo private or tag not pushed yet)")
+                      lines.append(f"- ⚠️ Remote fetch skipped/unreachable: `{raw_base}`")
+                  else:
+                      try:
+                          manifest = json.loads(manifest_src)
+                          if manifest.get("id") != pid:
+                              errors.append(f"{rel}: remote manifest id '{manifest.get('id')}' != '{pid}'")
+                          else:
+                              lines.append("- ✅ Remote `manifest.json` matches registry `id`")
+                      except Exception as exc:
+                          errors.append(f"{rel}: remote manifest.json invalid ({exc})")
+
+                      with tempfile.NamedTemporaryFile("w", suffix=".mjs", delete=False, encoding="utf-8") as tmp:
+                          tmp.write(entry_src)
+                          tmp_path = tmp.name
+                      try:
+                          chk = subprocess.run(["node", "--check", tmp_path], capture_output=True, text=True)
+                          if chk.returncode != 0:
+                              errors.append(f"{rel}: entry syntax check failed: {chk.stderr.strip()}")
+                              lines.append("- ❌ `node --check` failed on remote entry")
+                          else:
+                              lines.append("- ✅ Remote entry passed `node --check`")
+                      finally:
+                          Path(tmp_path).unlink(missing_ok=True)
+
+                      findings = []
+                      for label, pat in SECURITY_PATTERNS:
+                          if pat.search(entry_src):
+                              findings.append(label)
+                      ext_urls = sorted(set(EXTERNAL_FETCH_RE.findall(entry_src)))
+                      if findings:
+                          warnings.append(f"{rel}: flagged patterns {findings} — requires careful manual review")
+                          lines.append(f"- ⚠️ Static scan flagged: {', '.join(f'`{f}`' for f in findings)}")
+                      if ext_urls:
+                          warnings.append(f"{rel}: external fetch URLs detected: {ext_urls}")
+                          lines.append(f"- ⚠️ External `fetch()` URLs: {', '.join(f'`{u}`' for u in ext_urls[:5])}")
+                      if not findings and not ext_urls:
+                          lines.append("- ✅ Static security scan clean")
+              lines.append("")
+
+          if errors:
+              lines.append("**Errors:**")
+              lines.extend(f"- ❌ {e}" for e in errors)
+              lines.append("")
+          if warnings:
+              lines.append("**Warnings:**")
+              lines.extend(f"- ⚠️ {w}" for w in warnings)
+              lines.append("")
+
+          summary = "\n".join(lines).strip() + "\n"
+          Path("pr-review-summary.md").write_text(summary, encoding="utf-8")
+          print(summary)
+
+          if errors:
+              raise SystemExit(1)
+          PY
+
+      - name: Post PR review summary comment
+        if: always() && hashFiles('pr-review-summary.md') != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const body = fs.readFileSync('pr-review-summary.md', 'utf8');
+            try {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body
+              });
+            } catch (err) {
+              core.warning(`Unable to post PR comment (likely read-only fork token): ${err.message}`);
+            }

@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://webncm.local/registry/schema.json",
+  "title": "WebNCM Community Plugin Registry Entry",
+  "description": "Schema for reviewed WebNCM plugins referenced by immutable tag or commit SHA.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "version",
+    "author",
+    "description",
+    "category",
+    "repo",
+    "ref",
+    "subpath",
+    "entry",
+    "permissions",
+    "license"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "minLength": 2,
+      "maxLength": 48,
+      "description": "Unique lowercase plugin identifier using letters, digits, and hyphens."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$",
+      "description": "Semantic version (e.g. 1.0.0)."
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "description": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 280
+    },
+    "category": {
+      "type": "string",
+      "enum": ["theme", "ui", "lyric", "source", "utility"]
+    },
+    "repo": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+      "description": "GitHub repository in owner/repo format."
+    },
+    "ref": {
+      "type": "string",
+      "pattern": "^(?:v\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?|[0-9a-f]{40})$",
+      "not": {
+        "enum": ["main", "master", "HEAD"]
+      },
+      "description": "Immutable version tag (e.g. v1.0.0) or 40-char lowercase commit SHA. Mutable branches are disallowed."
+    },
+    "subpath": {
+      "type": "string",
+      "pattern": "^(?:|[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*)$",
+      "description": "Optional relative subdirectory inside repo containing manifest.json (no leading/trailing slash or '..')."
+    },
+    "entry": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*\\.(?:mjs|js)$",
+      "description": "Relative ES module entry file."
+    },
+    "style": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*\\.css$",
+      "description": "Optional relative stylesheet file."
+    },
+    "preview": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "Optional preview image path or https:// URL."
+    },
+    "permissions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9:_-]*$"
+      },
+      "description": "Declared WebNCM host capabilities used by the plugin."
+    },
+    "license": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 40
+    },
+    "builtin": {
+      "type": "boolean",
+      "description": "Whether the plugin ships pre-installed with WebNCM."
+    }
+  }
+}

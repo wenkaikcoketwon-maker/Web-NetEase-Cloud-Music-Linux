@@ -1,0 +1,58 @@
+services:
+  furigana-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.furigana
+    environment:
+      - FURIGANA_HOST=0.0.0.0
+      - FURIGANA_PORT=4322
+      - WEBNCM_DATA_DIR=/data
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4322/health', timeout=3)"
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    depends_on:
+      furigana-api:
+        condition: service_healthy
+    environment:
+      - GATEWAY_HOST=0.0.0.0
+      - GATEWAY_PORT=4321
+      - NCM_API_HOST=127.0.0.1
+      - NCM_API_PORT=30488
+      - FURIGANA_URL=http://furigana-api:4322
+      - WEBNCM_DATA_DIR=/data
+      - ENABLE_UNBLOCK=${ENABLE_UNBLOCK:-0}
+      - WEBNCM_REGISTRY_URL=${WEBNCM_REGISTRY_URL:-https://raw.githubusercontent.com/wenkaikcoketwon-maker/Web-NetEase-Cloud-Music-Linux/main/registry/index.json}
+    ports:
+      - "127.0.0.1:4321:4321"
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4321/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped

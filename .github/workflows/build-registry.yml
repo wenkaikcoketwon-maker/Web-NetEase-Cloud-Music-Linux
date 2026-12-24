@@ -1,0 +1,73 @@
+name: Build Plugin Registry Index
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'registry/plugins/**'
+
+permissions:
+  contents: write
+
+jobs:
+  build-index:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Aggregate registry/plugins/*.json into registry/index.json
+        run: |
+          python3 - <<'PY'
+          import json
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          plugins_dir = Path("registry/plugins")
+          index_path = Path("registry/index.json")
+
+          existing_url = ""
+          if index_path.exists():
+              try:
+                  old = json.loads(index_path.read_text(encoding="utf-8"))
+                  if isinstance(old, dict) and isinstance(old.get("submissionUrl"), str):
+                      existing_url = old["submissionUrl"]
+              except Exception:
+                  pass
+
+          entries = []
+          for fp in sorted(plugins_dir.glob("*.json")):
+              data = json.loads(fp.read_text(encoding="utf-8"))
+              if not isinstance(data, dict) or not data.get("id"):
+                  raise ValueError(f"Invalid plugin registry entry: {fp}")
+              entries.append(data)
+
+          entries.sort(key=lambda item: str(item["id"]))
+
+          payload = {
+              "version": 1,
+              "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "submissionUrl": existing_url,
+              "plugins": entries,
+          }
+          index_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print(f"Wrote {len(entries)} plugins to {index_path}")
+          PY
+
+      - name: Commit updated registry/index.json if changed
+        run: |
+          if git diff --quiet -- registry/index.json; then
+            echo "registry/index.json is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add registry/index.json
+          git commit -m "chore(registry): rebuild index.json"
+          git push
